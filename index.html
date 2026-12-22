@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Учебные видеоуроки по школьной программе с 1 по 11 класс: математика, русский язык, физика, история и другие предметы.">
+  <title>Учебные видео — 1–11 класс</title>
+</head>
+<body>
+
+  <header>
+    <h1>🎓 Учебные видео 1–11 класс</h1>
+    <p>Видеоролики по школьной программе для быстрого и понятного изучения тем</p>
+
+    <button type="button" class="yandex-btn" id="openYandexBtn"
+            title="Открыть этот сайт в Яндекс Браузере">
+      <span class="ya-logo" aria-hidden="true">Я</span>
+      Открыть в Яндекс Браузере
+    </button>
+    <span class="yandex-note">Если браузер не установлен — откроется страница загрузки</span>
+  </header>
+
+  <noscript>
+    <div class="noscript">
+      Для работы сайта необходимо включить JavaScript.
+    </div>
+  </noscript>
+
+  <div class="container">
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="Поиск по теме или предмету..." aria-label="Поиск по теме или предмету">
+      <button type="button" id="searchBtn">Найти</button>
+    </div>
+
+    <div class="search-status" id="searchStatus">
+      <span id="searchStatusText"></span>
+      <button type="button" id="resetSearch">Сбросить</button>
+    </div>
+
+    <div class="grades" id="gradesContainer" role="group" aria-label="Фильтр по классам">
+      <button type="button" class="grade-btn active" data-grade="all">Все классы</button>
+      <button type="button" class="grade-btn" data-grade="1">1 класс</button>
+      <button type="button" class="grade-btn" data-grade="2">2 класс</button>
+      <button type="button" class="grade-btn" data-grade="3">3 класс</button>
+      <button type="button" class="grade-btn" data-grade="4">4 класс</button>
+      <button type="button" class="grade-btn" data-grade="5">5 класс</button>
+      <button type="button" class="grade-btn" data-grade="6">6 класс</button>
+      <button type="button" class="grade-btn" data-grade="7">7 класс</button>
+      <button type="button" class="grade-btn" data-grade="8">8 класс</button>
+      <button type="button" class="grade-btn" data-grade="9">9 класс</button>
+      <button type="button" class="grade-btn" data-grade="10">10 класс</button>
+      <button type="button" class="grade-btn" data-grade="11">11 класс</button>
+    </div>
+
+    <div class="video-grid" id="videoGrid"></div>
+  </div>
+
+  <div class="modal" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Название видео</h2>
+        <button type="button" class="close-btn" id="closeModalBtn" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer>
+    © 2025 Учебные видео 1–11 класс. Все материалы предназначены для образовательных целей.
+    <p style="margin-top:0.75rem;">
+      <a href="https://browser.yandex.ru/" target="_blank" rel="noopener noreferrer">
+        Скачать Яндекс Браузер →
+      </a>
+    </p>
+  </footer>
+
+  <script>
+    'use strict';
+
+    const videosData = [
+      { id: 1,  grade: 1,  subject: "Математика",       title: "Счёт от 1 до 10",        desc: "Учимся считать предметы и числа",                    videoUrl: "https://rutube.ru/video/2e6b67e15469f2c3076dc764b204f6ba/?r=plwd", videoType: "" },
+      { id: 2,  grade: 1,  subject: "Русский язык",     title: "Буквы и звуки",          desc: "Гласные и согласные звуки",                          videoUrl: "", videoType: "" },
+      { id: 3,  grade: 1,  subject: "Окружающий мир",   title: "Времена года",           desc: "Зима, весна, лето и осень",                          videoUrl: "", videoType: "" },
+      { id: 4,  grade: 2,  subject: "Математика",       title: "Таблица умножения",      desc: "Учим таблицу умножения на 2 и 3",                    videoUrl: "", videoType: "" },
+      { id: 5,  grade: 2,  subject: "Русский язык",     title: "Безударные гласные",     desc: "Проверяемые безударные гласные в корне",             videoUrl: "", videoType: "" },
+      { id: 6,  grade: 3,  subject: "Математика",       title: "Площадь и периметр",     desc: "Как найти площадь и периметр прямоугольника",        videoUrl: "", videoType: "" },
+      { id: 7,  grade: 4,  subject: "Окружающий мир",   title: "Солнечная система",      desc: "Планеты и их особенности",                           videoUrl: "", videoType: "" },
+      { id: 8,  grade: 5,  subject: "Математика",       title: "Дроби",                  desc: "Обыкновенные дроби и действия с ними",               videoUrl: "", videoType: "" },
+      { id: 9,  grade: 5,  subject: "История",          title: "Древний Египет",         desc: "Цивилизация Древнего Египта",                        videoUrl: "", videoType: "" },
+      { id: 10, grade: 6,  subject: "Биология",         title: "Клетка",                 desc: "Строение растительной и животной клетки",            videoUrl: "", videoType: "" },
+      { id: 11, grade: 7,  subject: "Физика",           title: "Сила и движение",        desc: "Законы Ньютона простыми словами",                    videoUrl: "", videoType: "" },
+      { id: 12, grade: 7,  subject: "Геометрия",        title: "Треугольники",           desc: "Виды треугольников и их свойства",                   videoUrl: "", videoType: "" },
+      { id: 13, grade: 8,  subject: "Химия",            title: "Атомы и молекулы",       desc: "Основы строения вещества",                           videoUrl: "", videoType: "" },
+      { id: 14, grade: 8,  subject: "Алгебра",          title: "Квадратные уравнения",   desc: "Решение квадратных уравнений",                       videoUrl: "", videoType: "" },
+      { id: 15, grade: 9,  subject: "География",        title: "Климатические пояса",    desc: "Основные климатические пояса Земли",                 videoUrl: "", videoType: "" },
+      { id: 16, grade: 9,  subject: "Информатика",      title: "Алгоритмы",              desc: "Понятие алгоритма и его свойства",                   videoUrl: "", videoType: "" },
+      { id: 17, grade: 10, subject: "Физика",           title: "Электродинамика",        desc: "Электрический ток и цепи",                           videoUrl: "", videoType: "" },
+      { id: 18, grade: 10, subject: "Литература",       title: "Русская классика",       desc: "Обзор произведений XIX века",                        videoUrl: "", videoType: "" },
+      { id: 19, grade: 11, subject: "Математика",       title: "Производная",            desc: "Понятие производной и её применение",                videoUrl: "", videoType: "" },
+      { id: 20, grade: 11, subject: "История",          title: "XX век",                 desc: "Ключевые события мировой истории",                   videoUrl: "", videoType: "" }
+    ];
+
+    const state = {
+      grade: "all",
+      query: ""
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function detectVideoType(video) {
+      if (!video.videoUrl) return "";
+      if (video.videoType) return video.videoType;
+      return /\.(mp4|webm|ogg)(\?.*)?$/i.test(video.videoUrl) ? "mp4" : "iframe";
+    }
+
+    function debounce(fn, delay = 200) {
+      let timer = null;
+      return function (...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), delay);
+      };
+    }
+
+    function getFilteredVideos() {
+      const query = state.query.trim().toLowerCase();
+
+      return videosData.filter(v => {
+        const gradeMatch = state.grade === "all" || v.grade === Number(state.grade);
+        const searchMatch =
+          !query ||
+          v.title.toLowerCase().includes(query) ||
+          v.desc.toLowerCase().includes(query) ||
+          v.subject.toLowerCase().includes(query);
+        return gradeMatch && searchMatch;
+      });
+    }
+
+    const grid = document.getElementById("videoGrid");
+
+    function renderVideos(list) {
+      grid.innerHTML = "";
+
+      if (list.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "😕 Ничего не найдено. Попробуйте изменить запрос или выбрать другой класс.";
+        grid.appendChild(empty);
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+
+      list.forEach(v => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "video-card";
+        card.setAttribute("aria-label", `${v.title} — ${v.grade} класс, ${v.subject}`);
+
+        card.innerHTML = `
+          <div class="video-thumb">
+            <div class="play-icon" aria-hidden="true">▶</div>
+          </div>
+          <div class="video-info">
+            <span class="grade-tag">${v.grade} класс · ${escapeHtml(v.subject)}</span>
+            <h3>${escapeHtml(v.title)}</h3>
+            <p>${escapeHtml(v.desc)}</p>
+          </div>
+        `;
+
+        card.addEventListener("click", () => openModal(v));
+        fragment.appendChild(card);
+      });
+
+      grid.appendChild(fragment);
+    }
+
+    function updateSearchStatus() {
+      const status = document.getElementById("searchStatus");
+      const text = document.getElementById("searchStatusText");
+      const active = state.query.trim() !== "" || state.grade !== "all";
+
+      if (!active) {
+        status.classList.remove("visible");
+        return;
+      }
+
+      const parts = [];
+      if (state.query.trim()) parts.push(`поиск: «${state.query.trim()}»`);
+      if (state.grade !== "all") parts.push(`класс: ${state.grade}`);
+
+      text.textContent = `Активный фильтр — ${parts.join(", ")}`;
+      status.classList.add("visible");
+    }
+
+    function applyFilters() {
+      updateSearchStatus();
+      renderVideos(getFilteredVideos());
+    }
+
+    const modal = document.getElementById("videoModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const closeBtn = document.getElementById("closeModalBtn");
+    let lastFocusedElement = null;
+
+    function openModal(video) {
+      lastFocusedElement = document.activeElement;
+
+      modalTitle.textContent = `${video.title} (${video.grade} класс, ${video.subject})`;
+      modalBody.innerHTML = "";
+
+      const type = detectVideoType(video);
+
+      if (type === "iframe") {
+        const iframe = document.createElement("iframe");
+        iframe.src = video.videoUrl;
+        iframe.setAttribute("allowfullscreen", "");
+        iframe.setAttribute("allow", "autoplay; fullscreen; encrypted-media; picture-in-picture");
+        iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+        iframe.setAttribute("loading", "lazy");
+        iframe.setAttribute("title", video.title);
+        modalBody.appendChild(iframe);
+      } else if (type === "mp4") {
+        const videoEl = document.createElement("video");
+        videoEl.src = video.videoUrl;
+        videoEl.controls = true;
+        videoEl.setAttribute("controlsList", "nodownload");
+        modalBody.appendChild(videoEl);
+      } else {
+        const placeholder = document.createElement("div");
+        placeholder.className = "placeholder";
+        placeholder.innerHTML = `
+          <p>🎬 Видео для этой темы пока не добавлено.</p>
+          <p style="margin-top:0.5rem;font-size:0.9rem;">Здесь будет видеоурок: «${escapeHtml(video.title)}»</p>
+        `;
+        modalBody.appendChild(placeholder);
+      }
+
+      modal.classList.add("open");
+      document.body.style.overflow = "hidden";
+      closeBtn.focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+      document.body.style.overflow = "";
+      modalBody.innerHTML = "";
+      if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+        lastFocusedElement.focus();
+      }
+    }
+
+    closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
+    });
+
+    const searchInput = document.getElementById("searchInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const resetSearch = document.getElementById("resetSearch");
+    const gradesContainer = document.getElementById("gradesContainer");
+
+    function setQuery(value) {
+      state.query = value;
+      applyFilters();
+    }
+
+    const debouncedSearch = debounce(() => setQuery(searchInput.value), 250);
+
+    searchInput.addEventListener("input", debouncedSearch);
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        setQuery(searchInput.value);
+      }
+    });
+
+    searchBtn.addEventListener("click", () => setQuery(searchInput.value));
+
+    resetSearch.addEventListener("click", () => {
+      state.query = "";
+      state.grade = "all";
+      searchInput.value = "";
+      gradesContainer.querySelectorAll(".grade-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.grade === "all");
+      });
+      applyFilters();
+    });
+
+    gradesContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest(".grade-btn");
+      if (!btn) return;
+
+      state.grade = btn.dataset.grade;
+      gradesContainer.querySelectorAll(".grade-btn").forEach(b => {
+        b.classList.toggle("active", b === btn);
+      });
+      applyFilters();
+    });
+
+    const yandexBtn = document.getElementById("openYandexBtn");
+    yandexBtn.addEventListener("click", () => {
+      const url = window.location.href;
+      const yandexUrl = `yandexbrowser://open?url=${encodeURIComponent(url)}`;
+      window.location.href = yandexUrl;
+      setTimeout(() => {
+        window.open("https://browser.yandex.ru/", "_blank", "noopener");
+      }, 800);
+    });
+
+    renderVideos(getFilteredVideos());
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
