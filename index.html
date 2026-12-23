@@ -1,326 +1,292 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
-    <link rel="stylesheet" href="style.css">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Учебные видеоуроки по школьной программе с 1 по 11 класс: математика, русский язык, физика, история и другие предметы.">
-  <title>Учебные видео — 1–11 класс</title>
+  <link rel="stylesheet" href="extras2.css">
+<link rel="stylesheet" href="extras.css">
+<link rel="stylesheet" href="detail.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Учебные видеоуроки 1–11 класс: математика, русский язык, физика, химия, история. Тесты, конспекты, игры и план.">
+<meta name="referrer" content="no-referrer">
+<title>Учебные видео — 1–11 класс</title>
+<link rel="manifest" href="manifest.json">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("siteTheme") || "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <header>
-    <h1>🎓 Учебные видео 1–11 класс</h1>
-    <p>Видеоролики по школьной программе для быстрого и понятного изучения тем</p>
+<!-- Фоновая графика -->
+<div class="bg-decor" aria-hidden="true">
+  <span class="orb orb-1"></span>
+  <span class="orb orb-2"></span>
+  <span class="orb orb-3"></span>
+  <span class="beam"></span>
+  <span class="grid-pattern"></span>
+</div>
 
-    <button type="button" class="yandex-btn" id="openYandexBtn"
-            title="Открыть этот сайт в Яндекс Браузере">
-      <span class="ya-logo" aria-hidden="true">Я</span>
-      Открыть в Яндекс Браузере
-    </button>
-    <span class="yandex-note">Если браузер не установлен — откроется страница загрузки</span>
-  </header>
+<!-- Заставка «Привет!» (скрыта до запуска JS) -->
+<div id="splashScreen" class="splash-screen" hidden role="status" aria-live="polite">
+  <span id="splashText" class="splash-text"></span>
+</div>
 
-  <noscript>
-    <div class="noscript">
-      Для работы сайта необходимо включить JavaScript.
-    </div>
-  </noscript>
+<header>
+  <div class="top-controls">
+    <button id="pomoBtn" class="ctrl-btn" title="Pomodoro">⏱️ 25:00</button>
+    <button id="settingsBtn" class="ctrl-btn" aria-label="Настройки">⚙️</button>
+  </div>
+  <h1 id="mainTitle">🎓 Учебные видео 1–11 класс</h1>
+  <p id="subtitle">Видеоролики, конспекты, тесты и тренажёры по школьной программе</p>
+  <div class="stats-bar">
+    <span>🏆 <b id="ptsVal">0</b> <span id="ptsLabel">очков</span></span>
+    <span>🔥 <span id="streakLabel">Серия</span>: <b id="streakVal">0</b></span>
+    <span>📚 <span id="progLabel">Пройдено</span>: <b id="progVal">0/66</b></span>
+  </div>
+</header>
 
-  <div class="container">
-    <div class="search-box">
-      <input type="search" id="searchInput" placeholder="Поиск по теме или предмету..." aria-label="Поиск по теме или предмету">
-      <button type="button" id="searchBtn">Найти</button>
+<noscript><div class="noscript">Для работы сайта включите JavaScript.</div></noscript>
+
+<main class="container">
+  <nav class="main-tabs" id="mainTabs">
+    <button class="mtab active" data-view="lessons">📺 Уроки</button>
+    <button class="mtab" data-view="fav">⭐ Избранное</button>
+    <button class="mtab" data-view="plan">🗓️ План</button>
+    <button class="mtab" data-view="exam">🎮 Игры и экзамен</button>
+    <button class="mtab" data-view="ach">🏅 Достижения</button>
+  </nav>
+
+  <!-- УРОКИ -->
+  <section id="view-lessons" class="view active">
+    <div class="search-wrap">
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Поиск по теме или предмету (нажмите /)..." autocomplete="off">
+        <div id="suggestBox" class="suggest-box"></div>
+        <button type="button" id="searchBtn"><span>Найти</span></button>
+        <button type="button" id="randomBtn" class="sec-btn" title="Случайный урок">🎲</button>
+      </div>
     </div>
 
     <div class="search-status" id="searchStatus">
       <span id="searchStatusText"></span>
-      <button type="button" id="resetSearch">Сбросить</button>
+      <button type="button" id="resetSearch" class="reset-filter-btn sm">↺ Сбросить фильтр</button>
     </div>
 
-    <div class="grades" id="gradesContainer" role="group" aria-label="Фильтр по классам">
-      <button type="button" class="grade-btn active" data-grade="all">Все классы</button>
-      <button type="button" class="grade-btn" data-grade="1">1 класс</button>
-      <button type="button" class="grade-btn" data-grade="2">2 класс</button>
-      <button type="button" class="grade-btn" data-grade="3">3 класс</button>
-      <button type="button" class="grade-btn" data-grade="4">4 класс</button>
-      <button type="button" class="grade-btn" data-grade="5">5 класс</button>
-      <button type="button" class="grade-btn" data-grade="6">6 класс</button>
-      <button type="button" class="grade-btn" data-grade="7">7 класс</button>
-      <button type="button" class="grade-btn" data-grade="8">8 класс</button>
-      <button type="button" class="grade-btn" data-grade="9">9 класс</button>
-      <button type="button" class="grade-btn" data-grade="10">10 класс</button>
-      <button type="button" class="grade-btn" data-grade="11">11 класс</button>
-    </div>
+    <div class="grades" id="gradesContainer"></div>
 
-    <div class="video-grid" id="videoGrid"></div>
-  </div>
-
-  <div class="modal" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 id="modalTitle">Название видео</h2>
-        <button type="button" class="close-btn" id="closeModalBtn" aria-label="Закрыть">✕</button>
+    <div class="filter-row">
+      <div class="subjects" id="subjectsContainer"></div>
+      <div class="view-controls">
+        <button type="button" id="resetFiltersBtn" class="reset-filter-btn" title="Сбросить все фильтры">
+          <span class="rf-icon">↺</span> Сбросить фильтр
+        </button>
+        <select id="sortSelect" class="mini-select" title="Сортировка"></select>
+        <button id="viewToggleBtn" class="sec-btn" title="Сетка / Список">☰</button>
       </div>
-      <div class="modal-body" id="modalBody"></div>
+    </div>
+
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="video-grid" id="videoGrid"></div>
+  </section>
+
+  <!-- ИЗБРАННОЕ -->
+  <section id="view-fav" class="view">
+    <div class="video-grid" id="favGrid"></div>
+  </section>
+
+  <!-- ПЛАН -->
+  <section id="view-plan" class="view">
+    <div class="plan-header">
+      <h2 class="sec-title" id="planTitle">🗓️ План на неделю</h2>
+      <div class="plan-controls">
+        <label for="planGradeSelect" id="planGradeLabel">🎓 Класс плана:</label>
+        <select id="planGradeSelect" class="mini-select"></select>
+        <button type="button" class="btn" id="autoPlanBtn">✨ Авто-план</button>
+        <button type="button" class="btn sec" id="clearPlanBtn">🗑️ Очистить</button>
+      </div>
+    </div>
+    <p class="plan-hint" id="planHint"></p>
+    <div class="plan-grid" id="planGrid"></div>
+  </section>
+
+  <!-- ИГРЫ И ЭКЗАМЕН -->
+  <section id="view-exam" class="view">
+    <div class="games-hero">
+      <div class="games-tabs">
+        <button class="etab active" data-etab="duel" id="tabDuel">🎮 Игра для компании (2–5 игроков)</button>
+        <button class="etab" data-etab="exam" id="tabExam">🧪 Экзамен (10 вопросов)</button>
+      </div>
+
+      <div id="duelBox" class="game-panel">
+        <div class="game-config">
+          <div class="cfg-group">
+            <span class="cfg-label" id="playersLabel">👥 Игроков:</span>
+            <div class="cfg-btns" id="playerCountBtns">
+              <button type="button" class="cfg-btn active" data-players="2">2</button>
+              <button type="button" class="cfg-btn" data-players="3">3</button>
+              <button type="button" class="cfg-btn" data-players="4">4</button>
+              <button type="button" class="cfg-btn" data-players="5">5</button>
+            </div>
+          </div>
+          <div class="cfg-group">
+            <span class="cfg-label" id="gradeGameLabel">🎓 Класс вопросов:</span>
+            <select id="gameGradeSelect" class="mini-select game-select"></select>
+          </div>
+          <button type="button" class="btn start-game-btn" id="startDuelBtn">▶ Начать игру</button>
+        </div>
+        <div id="duelArena"></div>
+      </div>
+
+      <div id="examBox" class="game-panel" style="display:none"></div>
+    </div>
+  </section>
+
+  <!-- ДОСТИЖЕНИЯ -->
+  <section id="view-ach" class="view">
+    <h2 class="sec-title" id="achTitle">🏅 Достижения</h2>
+    <div class="ach-grid" id="achGrid"></div>
+    <h2 class="sec-title" id="histTitle">🕘 История просмотров</h2>
+    <div class="hist-list" id="histList"></div>
+  </section>
+</main>
+
+<!-- МОДАЛКА УРОКА -->
+<div class="modal" id="videoModal" role="dialog" aria-modal="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">Видео</h2>
+      <button type="button" class="close-btn" id="closeModalBtn">✕</button>
+    </div>
+    <div class="modal-tabs">
+      <button class="lTab active" data-ltab="video">🎬 Видео</button>
+      <button class="lTab" data-ltab="notes">📝 Конспект</button>
+      <button class="lTab" data-ltab="quiz">🧪 Тест</button>
+      <button class="lTab" data-ltab="mynotes">📓 Заметки</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- МОДАЛКА ВЫБОРА УРОКА ДЛЯ ПЛАНА -->
+<div class="modal" id="planPickerModal" role="dialog" aria-modal="true">
+  <div class="modal-content settings-content">
+    <div class="modal-header">
+      <h2 id="planPickerTitle">Выберите урок</h2>
+      <button type="button" class="close-btn" id="closePlanPickerBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="plan-picker-controls">
+        <select id="pickerGradeSelect" class="mini-select"></select>
+        <input type="search" id="pickerSearch" class="picker-search" placeholder="Поиск урока...">
+      </div>
+      <div class="plan-picker-list" id="planPickerList"></div>
     </div>
   </div>
+</div>
 
-  <footer>
-    © 2025 Учебные видео 1–11 класс. Все материалы предназначены для образовательных целей.
-    <p style="margin-top:0.75rem;">
-      <a href="https://browser.yandex.ru/" target="_blank" rel="noopener noreferrer">
-        Скачать Яндекс Браузер →
-      </a>
-    </p>
-  </footer>
+<!-- МОДАЛКА НАСТРОЕК -->
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true">
+  <div class="modal-content settings-content">
+    <div class="modal-header">
+      <h2 id="settingsTitle">Настройки</h2>
+      <button type="button" class="close-btn" id="closeSettingsBtn">✕</button>
+    </div>
+    <div class="modal-body settings-body">
+      <div class="settings-grid">
 
-  <script>
-    'use strict';
-
-    const videosData = [
-      { id: 1,  grade: 1,  subject: "Математика",       title: "Счёт от 1 до 10",        desc: "Учимся считать предметы и числа",                    videoUrl: "https://rutube.ru/video/2e6b67e15469f2c3076dc764b204f6ba/?r=plwd", videoType: "" },
-      { id: 2,  grade: 1,  subject: "Русский язык",     title: "Буквы и звуки",          desc: "Гласные и согласные звуки",                          videoUrl: "", videoType: "" },
-      { id: 3,  grade: 1,  subject: "Окружающий мир",   title: "Времена года",           desc: "Зима, весна, лето и осень",                          videoUrl: "", videoType: "" },
-      { id: 4,  grade: 2,  subject: "Математика",       title: "Таблица умножения",      desc: "Учим таблицу умножения на 2 и 3",                    videoUrl: "", videoType: "" },
-      { id: 5,  grade: 2,  subject: "Русский язык",     title: "Безударные гласные",     desc: "Проверяемые безударные гласные в корне",             videoUrl: "", videoType: "" },
-      { id: 6,  grade: 3,  subject: "Математика",       title: "Площадь и периметр",     desc: "Как найти площадь и периметр прямоугольника",        videoUrl: "", videoType: "" },
-      { id: 7,  grade: 4,  subject: "Окружающий мир",   title: "Солнечная система",      desc: "Планеты и их особенности",                           videoUrl: "", videoType: "" },
-      { id: 8,  grade: 5,  subject: "Математика",       title: "Дроби",                  desc: "Обыкновенные дроби и действия с ними",               videoUrl: "", videoType: "" },
-      { id: 9,  grade: 5,  subject: "История",          title: "Древний Египет",         desc: "Цивилизация Древнего Египта",                        videoUrl: "", videoType: "" },
-      { id: 10, grade: 6,  subject: "Биология",         title: "Клетка",                 desc: "Строение растительной и животной клетки",            videoUrl: "", videoType: "" },
-      { id: 11, grade: 7,  subject: "Физика",           title: "Сила и движение",        desc: "Законы Ньютона простыми словами",                    videoUrl: "", videoType: "" },
-      { id: 12, grade: 7,  subject: "Геометрия",        title: "Треугольники",           desc: "Виды треугольников и их свойства",                   videoUrl: "", videoType: "" },
-      { id: 13, grade: 8,  subject: "Химия",            title: "Атомы и молекулы",       desc: "Основы строения вещества",                           videoUrl: "", videoType: "" },
-      { id: 14, grade: 8,  subject: "Алгебра",          title: "Квадратные уравнения",   desc: "Решение квадратных уравнений",                       videoUrl: "", videoType: "" },
-      { id: 15, grade: 9,  subject: "География",        title: "Климатические пояса",    desc: "Основные климатические пояса Земли",                 videoUrl: "", videoType: "" },
-      { id: 16, grade: 9,  subject: "Информатика",      title: "Алгоритмы",              desc: "Понятие алгоритма и его свойства",                   videoUrl: "", videoType: "" },
-      { id: 17, grade: 10, subject: "Физика",           title: "Электродинамика",        desc: "Электрический ток и цепи",                           videoUrl: "", videoType: "" },
-      { id: 18, grade: 10, subject: "Литература",       title: "Русская классика",       desc: "Обзор произведений XIX века",                        videoUrl: "", videoType: "" },
-      { id: 19, grade: 11, subject: "Математика",       title: "Производная",            desc: "Понятие производной и её применение",                videoUrl: "", videoType: "" },
-      { id: 20, grade: 11, subject: "История",          title: "XX век",                 desc: "Ключевые события мировой истории",                   videoUrl: "", videoType: "" }
-    ];
-
-    const state = {
-      grade: "all",
-      query: ""
-    };
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function detectVideoType(video) {
-      if (!video.videoUrl) return "";
-      if (video.videoType) return video.videoType;
-      return /\.(mp4|webm|ogg)(\?.*)?$/i.test(video.videoUrl) ? "mp4" : "iframe";
-    }
-
-    function debounce(fn, delay = 200) {
-      let timer = null;
-      return function (...args) {
-        clearTimeout(timer);
-        timer = setTimeout(() => fn.apply(this, args), delay);
-      };
-    }
-
-    function getFilteredVideos() {
-      const query = state.query.trim().toLowerCase();
-
-      return videosData.filter(v => {
-        const gradeMatch = state.grade === "all" || v.grade === Number(state.grade);
-        const searchMatch =
-          !query ||
-          v.title.toLowerCase().includes(query) ||
-          v.desc.toLowerCase().includes(query) ||
-          v.subject.toLowerCase().includes(query);
-        return gradeMatch && searchMatch;
-      });
-    }
-
-    const grid = document.getElementById("videoGrid");
-
-    function renderVideos(list) {
-      grid.innerHTML = "";
-
-      if (list.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "empty";
-        empty.textContent = "😕 Ничего не найдено. Попробуйте изменить запрос или выбрать другой класс.";
-        grid.appendChild(empty);
-        return;
-      }
-
-      const fragment = document.createDocumentFragment();
-
-      list.forEach(v => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "video-card";
-        card.setAttribute("aria-label", `${v.title} — ${v.grade} класс, ${v.subject}`);
-
-        card.innerHTML = `
-          <div class="video-thumb">
-            <div class="play-icon" aria-hidden="true">▶</div>
+        <!-- Язык -->
+        <div class="setting-card">
+          <div class="setting-card-title" id="langLabel">🌐 Язык</div>
+          <div class="setting-options lang-options" id="settingsLangGroup">
+            <button type="button" class="opt-btn" data-lang="ru">Русский</button>
+            <button type="button" class="opt-btn" data-lang="en">English</button>
+            <button type="button" class="opt-btn" data-lang="tt">Татарча</button>
+            <button type="button" class="opt-btn" data-lang="kk">Қазақша</button>
+            <button type="button" class="opt-btn" data-lang="de">Deutsch</button>
+            <button type="button" class="opt-btn" data-lang="zh">中文</button>
           </div>
-          <div class="video-info">
-            <span class="grade-tag">${v.grade} класс · ${escapeHtml(v.subject)}</span>
-            <h3>${escapeHtml(v.title)}</h3>
-            <p>${escapeHtml(v.desc)}</p>
+        </div>
+
+        <!-- Звук -->
+        <div class="setting-card">
+          <div class="setting-card-title">🎵 Звук</div>
+          <div class="setting-row">
+            <label for="musicToggle" id="musicLabel">🎵 Фоновая мелодия</label>
+            <input type="checkbox" id="musicToggle">
           </div>
-        `;
+          <div class="setting-row">
+            <label for="musicVolume" id="volLabel">🔊 Громкость</label>
+            <span id="musicVolumeVal">25%</span>
+          </div>
+          <input type="range" id="musicVolume" min="0" max="100" value="25" class="volume-slider">
+        </div>
 
-        card.addEventListener("click", () => openModal(v));
-        fragment.appendChild(card);
-      });
+        <!-- Интерфейс -->
+        <div class="setting-card">
+          <div class="setting-card-title">🖥️ Интерфейс</div>
+          <div class="setting-row">
+            <label for="compactToggle" id="compactLabel">📏 Компактный режим</label>
+            <input type="checkbox" id="compactToggle">
+          </div>
+          <div class="setting-row">
+            <label for="splashToggle" id="splashLabel">👋 Приветствие при входе</label>
+            <input type="checkbox" id="splashToggle">
+          </div>
+        </div>
 
-      grid.appendChild(fragment);
-    }
+        <!-- Прогресс -->
+        <div class="setting-card">
+          <div class="setting-card-title" id="progSaveLabel">💾 Прогресс</div>
+          <div class="progress-actions">
+            <button type="button" class="opt-btn" id="exportBtn">Скачать JSON</button>
+            <label class="opt-btn" style="cursor:pointer">
+              <span id="importLabel">Загрузить</span>
+              <input type="file" id="importFile" accept=".json" hidden>
+            </label>
+            <button type="button" class="opt-btn danger" id="resetProgBtn">Сбросить</button>
+          </div>
+        </div>
 
-    function updateSearchStatus() {
-      const status = document.getElementById("searchStatus");
-      const text = document.getElementById("searchStatusText");
-      const active = state.query.trim() !== "" || state.grade !== "all";
+        <!-- Темы (на всю ширину) -->
+        <div class="setting-card full">
+          <div class="setting-card-title" id="themeLabel">🎨 Тема оформления</div>
+          <div class="setting-options theme-options" id="settingsThemeGroup">
+            <button type="button" class="opt-btn" data-theme="dark">🌙 Тёмная</button>
+            <button type="button" class="opt-btn" data-theme="light">☀️ Светлая</button>
+            <button type="button" class="opt-btn" data-theme="board">🧑‍🏫 Доска</button>
+            <button type="button" class="opt-btn" data-theme="sunset">🌅 Закат</button>
+            <button type="button" class="opt-btn" data-theme="contrast">◐ Контраст</button>
+            <button type="button" class="opt-btn" data-theme="ocean">🌊 Океан</button>
+            <button type="button" class="opt-btn" data-theme="forest">🌲 Лес</button>
+            <button type="button" class="opt-btn" data-theme="neon">⚡ Неон</button>
+            <button type="button" class="opt-btn" data-theme="candy">🍬 Конфета</button>
+            <button type="button" class="opt-btn" data-theme="sepia">📜 Сепия</button>
+            <button type="button" class="opt-btn" data-theme="matrix">🟩 Матрица</button>
+            <button type="button" class="opt-btn" data-theme="autumn">🍂 Осень</button>
+          </div>
+        </div>
 
-      if (!active) {
-        status.classList.remove("visible");
-        return;
-      }
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
 
-      const parts = [];
-      if (state.query.trim()) parts.push(`поиск: «${state.query.trim()}»`);
-      if (state.grade !== "all") parts.push(`класс: ${state.grade}`);
+<footer>
+  <span id="footerText">© 2025 Учебные видео 1–11 класс.</span>
+</footer>
 
-      text.textContent = `Активный фильтр — ${parts.join(", ")}`;
-      status.classList.add("visible");
-    }
-
-    function applyFilters() {
-      updateSearchStatus();
-      renderVideos(getFilteredVideos());
-    }
-
-    const modal = document.getElementById("videoModal");
-    const modalTitle = document.getElementById("modalTitle");
-    const modalBody = document.getElementById("modalBody");
-    const closeBtn = document.getElementById("closeModalBtn");
-    let lastFocusedElement = null;
-
-    function openModal(video) {
-      lastFocusedElement = document.activeElement;
-
-      modalTitle.textContent = `${video.title} (${video.grade} класс, ${video.subject})`;
-      modalBody.innerHTML = "";
-
-      const type = detectVideoType(video);
-
-      if (type === "iframe") {
-        const iframe = document.createElement("iframe");
-        iframe.src = video.videoUrl;
-        iframe.setAttribute("allowfullscreen", "");
-        iframe.setAttribute("allow", "autoplay; fullscreen; encrypted-media; picture-in-picture");
-        iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
-        iframe.setAttribute("loading", "lazy");
-        iframe.setAttribute("title", video.title);
-        modalBody.appendChild(iframe);
-      } else if (type === "mp4") {
-        const videoEl = document.createElement("video");
-        videoEl.src = video.videoUrl;
-        videoEl.controls = true;
-        videoEl.setAttribute("controlsList", "nodownload");
-        modalBody.appendChild(videoEl);
-      } else {
-        const placeholder = document.createElement("div");
-        placeholder.className = "placeholder";
-        placeholder.innerHTML = `
-          <p>🎬 Видео для этой темы пока не добавлено.</p>
-          <p style="margin-top:0.5rem;font-size:0.9rem;">Здесь будет видеоурок: «${escapeHtml(video.title)}»</p>
-        `;
-        modalBody.appendChild(placeholder);
-      }
-
-      modal.classList.add("open");
-      document.body.style.overflow = "hidden";
-      closeBtn.focus();
-    }
-
-    function closeModal() {
-      modal.classList.remove("open");
-      document.body.style.overflow = "";
-      modalBody.innerHTML = "";
-      if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
-        lastFocusedElement.focus();
-      }
-    }
-
-    closeBtn.addEventListener("click", closeModal);
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeModal();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
-    });
-
-    const searchInput = document.getElementById("searchInput");
-    const searchBtn = document.getElementById("searchBtn");
-    const resetSearch = document.getElementById("resetSearch");
-    const gradesContainer = document.getElementById("gradesContainer");
-
-    function setQuery(value) {
-      state.query = value;
-      applyFilters();
-    }
-
-    const debouncedSearch = debounce(() => setQuery(searchInput.value), 250);
-
-    searchInput.addEventListener("input", debouncedSearch);
-    searchInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        setQuery(searchInput.value);
-      }
-    });
-
-    searchBtn.addEventListener("click", () => setQuery(searchInput.value));
-
-    resetSearch.addEventListener("click", () => {
-      state.query = "";
-      state.grade = "all";
-      searchInput.value = "";
-      gradesContainer.querySelectorAll(".grade-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.grade === "all");
-      });
-      applyFilters();
-    });
-
-    gradesContainer.addEventListener("click", (e) => {
-      const btn = e.target.closest(".grade-btn");
-      if (!btn) return;
-
-      state.grade = btn.dataset.grade;
-      gradesContainer.querySelectorAll(".grade-btn").forEach(b => {
-        b.classList.toggle("active", b === btn);
-      });
-      applyFilters();
-    });
-
-    const yandexBtn = document.getElementById("openYandexBtn");
-    yandexBtn.addEventListener("click", () => {
-      const url = window.location.href;
-      const yandexUrl = `yandexbrowser://open?url=${encodeURIComponent(url)}`;
-      window.location.href = yandexUrl;
-      setTimeout(() => {
-        window.open("https://browser.yandex.ru/", "_blank", "noopener");
-      }, 800);
-    });
-
-    renderVideos(getFilteredVideos());
-  </script>
-  <script src="script.js"></script>
+<script src="script.js"></script>
+<script src="extras2.js"></script>
+<script src="detail.js"></script>
+<script src="sounds2.js"></script>
 </body>
 </html>

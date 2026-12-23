@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ваше_имя.github.io/school-videos/sitemap.xml

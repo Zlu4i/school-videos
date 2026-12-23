@@ -1,0 +1,785 @@
+/* =====================================================================
+   DETAIL.CSS — слой детализации поверх существующего дизайна.
+   Работает на всех 12 темах через CSS-переменные.
+   ===================================================================== */
+
+/* ===== 1. ФОН: МНОГОСЛОЙНАЯ ГЛУБИНА ===== */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,.05) 1px, transparent 1px),
+    radial-gradient(circle at 80% 85%, rgba(255,255,255,.04) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.02) 1px, transparent 1px);
+  background-size: 90px 90px, 130px 130px, 70px 70px;
+  mix-blend-mode: overlay;
+  opacity: .8;
+}
+
+/* Тонкая шумовая текстура через SVG (без внешних файлов) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/></svg>");
+  opacity: .06;
+  mix-blend-mode: overlay;
+}
+
+/* ===== 2. ШАПКА: ГЛУБИНА И БЛИКИ ===== */
+header {
+  background: linear-gradient(180deg, rgba(0,0,0,.12), transparent 70%);
+  position: relative;
+  isolation: isolate;
+}
+header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 600px 200px at 50% 0%, var(--orb1), transparent 70%),
+    radial-gradient(ellipse 400px 160px at 15% 100%, var(--orb2), transparent 70%),
+    radial-gradient(ellipse 400px 160px at 85% 100%, var(--orb3), transparent 70%);
+  opacity: .55;
+  pointer-events: none;
+  z-index: -1;
+  animation: headerBreath 10s ease-in-out infinite alternate;
+}
+@keyframes headerBreath {
+  from { opacity: .45; transform: scale(1); }
+  to   { opacity: .7;  transform: scale(1.05); }
+}
+header h1 {
+  position: relative;
+  text-shadow: 0 2px 20px var(--btn-shadow);
+}
+header h1::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--gradient);
+  filter: blur(1px);
+  opacity: .8;
+}
+
+/* ===== 3. КАРТОЧКИ УРОКОВ: МНОГОСЛОЙНАЯ ТЕНЬ + БЛИК ===== */
+.video-card {
+  position: relative;
+  isolation: isolate;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.06) inset,
+    0 8px 24px rgba(0,0,0,.18),
+    0 2px 6px rgba(0,0,0,.08);
+}
+.video-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,.12) 50%, transparent 70%);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: .5;
+  transition: opacity .3s;
+  z-index: 3;
+}
+.video-card:hover::after { opacity: 1; }
+.video-card:hover {
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.1) inset,
+    0 20px 44px rgba(0,0,0,.28),
+    0 0 40px var(--btn-shadow);
+}
+
+/* Превью — диагональный блик при наведении */
+.video-thumb {
+  position: relative;
+  overflow: hidden;
+}
+.video-thumb::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -60%;
+  width: 50%; height: 100%;
+  background: linear-gradient(115deg, transparent, rgba(255,255,255,.22), transparent);
+  transform: skewX(-20deg);
+  transition: left .7s cubic-bezier(.4,0,.2,1);
+  pointer-events: none;
+}
+.video-card:hover .video-thumb::after { left: 130%; }
+
+/* Play-кнопка: пульс */
+.video-card .play-icon {
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1), background .3s, box-shadow .3s;
+}
+.video-card:hover .play-icon {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 8px rgba(255,255,255,.1), 0 0 24px var(--btn-shadow);
+}
+
+/* Бейдж длительности — стеклянный */
+.badge-dur {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: rgba(0,0,0,.55);
+  border: 1px solid rgba(255,255,255,.14);
+  padding: .2rem .5rem;
+  border-radius: 8px;
+}
+
+/* ===== 4. КНОПКИ: ГЛУБИНА, РИПЛ, ГРАДИЕНТНЫЙ БОРДЕР ===== */
+.btn,
+.e2-btn,
+.sec-btn,
+.search-box button,
+.opt-btn,
+.mtab,
+.grade-btn,
+.subj-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.1) inset,
+    0 4px 12px rgba(0,0,0,.16);
+}
+.btn::before,
+.e2-btn::before,
+.search-box button::before,
+.opt-btn::before,
+.mtab::before,
+.grade-btn::before,
+.subj-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,.18) 50%, transparent 80%);
+  transform: translateX(-100%);
+  transition: transform .6s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+.btn:hover::before,
+.e2-btn:hover::before,
+.search-box button:hover::before,
+.opt-btn:hover::before,
+.mtab:hover::before,
+.grade-btn:hover::before,
+.subj-btn:hover::before {
+  transform: translateX(100%);
+}
+
+/* Ripple-эффект (через .ripple нажатие) */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  transform: scale(0);
+  animation: rippleAnim .55s ease-out;
+  background: rgba(255,255,255,.35);
+  pointer-events: none;
+  z-index: 2;
+}
+@keyframes rippleAnim {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* Активная кнопка таба — градиентная подложка + свечение */
+.mtab.active {
+  position: relative;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.2) inset,
+    0 6px 20px var(--btn-shadow),
+    0 0 0 1px rgba(255,255,255,.08) inset;
+}
+.mtab.active::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: var(--gradient);
+  filter: blur(10px);
+  opacity: .35;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Класс/предмет — точка-индикатор */
+.grade-btn.active::after,
+.subj-btn.active::after {
+  content: "";
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--btn-color);
+  box-shadow: 0 0 8px var(--btn-color);
+}
+
+/* ===== 5. ПОИСК: ГЛУБИНА И ГЛОУ ===== */
+.search-box {
+  position: relative;
+}
+.search-box input {
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.06) inset,
+    0 4px 14px rgba(0,0,0,.14);
+  transition: border-color .3s, box-shadow .3s, background .3s;
+}
+.search-box input:focus {
+  box-shadow:
+    0 0 0 4px var(--btn-shadow),
+    0 8px 28px rgba(0,0,0,.2),
+    0 1px 0 rgba(255,255,255,.08) inset;
+}
+
+/* ===== 6. МОДАЛКИ: ГЛУБИНА, БЛЮР, ДЕКОР ===== */
+.modal-content {
+  position: relative;
+  isolation: isolate;
+  box-shadow:
+    0 30px 80px rgba(0,0,0,.55),
+    0 0 0 1px rgba(255,255,255,.06) inset,
+    0 0 80px var(--btn-shadow);
+}
+.modal-content::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent);
+  pointer-events: none;
+}
+.modal-header {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255,255,255,.04), transparent);
+}
+.modal-header::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: .35;
+}
+
+/* ===== 7. НАСТРОЙКИ: КАРТОЧКИ-СЕКЦИИ ===== */
+.setting-card {
+  position: relative;
+  isolation: isolate;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.06) inset,
+    0 4px 14px rgba(0,0,0,.14);
+  transition: border-color .25s, box-shadow .25s;
+}
+.setting-card:hover {
+  border-color: var(--border-hover);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.08) inset,
+    0 8px 22px rgba(0,0,0,.2);
+}
+.setting-card-title {
+  position: relative;
+  padding-left: .55rem;
+}
+.setting-card-title::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 3px; height: 16px;
+  border-radius: 2px;
+  background: var(--gradient);
+  box-shadow: 0 0 8px var(--btn-shadow);
+}
+
+/* ===== 8. СКРОЛЛБАР ===== */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  border-radius: 10px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--accent-2), var(--accent));
+  box-shadow: 0 0 12px var(--btn-shadow);
+}
+
+/* ===== 9. ВЫДЕЛЕНИЕ ТЕКСТА ===== */
+::selection {
+  background: var(--accent);
+  color: var(--btn-color);
+}
+
+/* ===== 10. ФОКУС (доступность) ===== */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ===== 11. ХЕДЕР-СТАТИСТИКА: МИКРО-ПЛИТКИ ===== */
+.stats-bar {
+  display: inline-flex;
+  gap: .5rem;
+  padding: .5rem .8rem;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 4px 12px rgba(0,0,0,.12);
+  backdrop-filter: blur(10px);
+}
+.stats-bar > span {
+  padding: .25rem .55rem;
+  border-radius: 8px;
+  transition: background .2s, transform .2s;
+}
+.stats-bar > span:hover {
+  background: var(--card-hover);
+  transform: translateY(-1px);
+}
+
+/* ===== 12. МИКРО-ДЕКОР: УГОЛКИ КАРТОЧЕК ===== */
+.video-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 24px; height: 24px;
+  border-top-left-radius: 16px;
+  border-top: 2px solid var(--accent);
+  border-left: 2px solid var(--accent);
+  opacity: 0;
+  transition: opacity .3s, transform .3s;
+  transform: translate(-4px, -4px);
+  pointer-events: none;
+  z-index: 4;
+}
+.video-card:hover::before {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+/* ===== 13. РАЗДЕЛИТЕЛИ В КОНТЕНТЕ ===== */
+.sec-title {
+  position: relative;
+  display: inline-block;
+  padding-left: .9rem;
+}
+.sec-title::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 4px; height: 70%;
+  border-radius: 3px;
+  background: var(--gradient);
+  box-shadow: 0 0 10px var(--btn-shadow);
+}
+
+/* ===== 14. ПУСТЫЕ СОСТОЯНИЯ ===== */
+.empty {
+  position: relative;
+  padding: 3.5rem 1rem !important;
+  background:
+    radial-gradient(circle at 50% 30%, var(--orb1), transparent 60%),
+    var(--card) !important;
+  border: 1px dashed var(--border) !important;
+  color: var(--muted);
+  font-size: 1rem;
+}
+.empty::before {
+  content: "📭";
+  display: block;
+  font-size: 3rem;
+  margin-bottom: .5rem;
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,.3));
+}
+
+/* ===== 15. СКЕЛЕТОН-ШИММЕР ДЛЯ ТЕКСТА ===== */
+@keyframes detailShimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.detail-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent);
+  background-size: 200% 100%;
+  animation: detailShimmer 2.5s infinite linear;
+}
+
+/* ===== 16. ПЛАВНЫЕ ПОЯВЛЕНИЯ (scroll-reveal) ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity .7s cubic-bezier(.4,0,.2,1), transform .7s cubic-bezier(.4,0,.2,1);
+  will-change: opacity, transform;
+}
+.reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== 17. ПРОГРЕСС-БАР: АНИМИРОВАННЫЙ БЛИК ===== */
+.progress-bar {
+  position: relative;
+  overflow: hidden;
+}
+.progress-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+  animation: detailShimmer 2s infinite linear;
+  background-size: 200% 100%;
+}
+
+/* ===== 18. ГРАДИЕНТНАЯ РАМКА НА ГЛАВНЫХ БЛОКАХ ===== */
+.video-grid,
+#favGrid,
+#planGrid,
+#achGrid,
+.games-hero,
+.extras-grid {
+  position: relative;
+}
+
+/* ===== 19. КАСТОМНЫЙ КУРСОР-ТОЧКА НА ИНТЕРАКТИВНЫХ ===== */
+.video-card, .btn, .e2-btn, .mtab, .grade-btn, .subj-btn, .opt-btn {
+  cursor: pointer;
+}
+
+/* ===== 20. ПОДСВЕТКА КНОПКИ "НАЙТИ" ===== */
+.search-box button {
+  position: relative;
+  overflow: hidden;
+  background: var(--gradient);
+}
+.search-box button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.25) 50%, transparent 70%);
+  animation: searchShimmer 3s infinite linear;
+  background-size: 200% 100%;
+  pointer-events: none;
+}
+@keyframes searchShimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ===== 21. ГЛУБИНА ДЛЯ МОДАЛКИ-НАСТРОЕК ===== */
+.modal.open .modal-content {
+  animation: detailModalIn .35s cubic-bezier(.34,1.56,.64,1) forwards;
+}
+@keyframes detailModalIn {
+  from { opacity: 0; transform: scale(.94) translateY(20px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ===== 22. НЕОНОВОЕ ПОДЧЁРКИВАНИЕ АКТИВНЫХ ТАБОВ ===== */
+.mtab.active::before {
+  content: "";
+  position: absolute;
+  left: 15%; right: 15%;
+  bottom: -3px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent), 0 0 20px var(--accent);
+  opacity: .9;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ===== 23. ДЕКОРАТИВНЫЕ ТОЧКИ НА ФОНЕ КАРТОЧЕК ===== */
+.video-info {
+  position: relative;
+}
+.video-info::before {
+  content: "";
+  position: absolute;
+  top: .85rem; right: .85rem;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+  opacity: .55;
+}
+
+/* ===== 24. КРАСИВЫЕ ЧЕК-БОКСЫ ===== */
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 2px solid var(--border);
+  background: var(--bg-2);
+  cursor: pointer;
+  position: relative;
+  transition: all .2s;
+  flex-shrink: 0;
+}
+input[type="checkbox"]:hover { border-color: var(--accent); }
+input[type="checkbox"]:checked {
+  background: var(--gradient);
+  border-color: transparent;
+  box-shadow: 0 0 10px var(--btn-shadow);
+}
+input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 5px; top: 1px;
+  width: 6px; height: 11px;
+  border: solid var(--btn-color);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+  animation: checkPop .2s ease;
+}
+@keyframes checkPop {
+  from { transform: rotate(45deg) scale(0); }
+  to   { transform: rotate(45deg) scale(1); }
+}
+
+/* ===== 25. КРАСИВЫЕ RANGE-СЛАЙДЕРЫ ===== */
+input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(0,0,0,.3), 0 0 12px var(--btn-shadow);
+  cursor: grab;
+  transition: transform .15s;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+input[type="range"]::-webkit-slider-thumb:active {
+  cursor: grabbing;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--accent);
+  cursor: grab;
+}
+
+/* ===== 26. УЛУЧШЕННЫЕ SELECT ===== */
+.mini-select,
+.e2-input,
+select {
+  transition: border-color .2s, box-shadow .2s, background .2s;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 11px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 2.2rem !important;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+select:hover {
+  border-color: var(--accent);
+}
+
+/* ===== 27. ПОДСВЕТКА КАРТОЧКИ ПРИ ФОКУСЕ КЛАВИАТУРОЙ ===== */
+.video-card:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 8px 28px var(--btn-shadow);
+  transform: translateY(-4px);
+}
+
+/* ===== 28. ДОПОЛНИТЕЛЬНЫЕ ДЕТАЛИ ШАПКИ ===== */
+.top-controls {
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,.25));
+}
+.ctrl-btn {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.1) inset,
+    0 4px 12px rgba(0,0,0,.16);
+}
+.ctrl-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 40%, rgba(255,255,255,.15) 50%, transparent 60%);
+  transform: translateX(-100%);
+  transition: transform .5s;
+}
+.ctrl-btn:hover::after { transform: translateX(100%); }
+
+/* ===== 29. МИНИ-АНИМАЦИЯ ПОЯВЛЕНИЯ ТАБОВ ===== */
+.mtab {
+  animation: detailFadeIn .4s ease backwards;
+}
+.mtab:nth-child(1) { animation-delay: .05s; }
+.mtab:nth-child(2) { animation-delay: .1s; }
+.mtab:nth-child(3) { animation-delay: .15s; }
+.mtab:nth-child(4) { animation-delay: .2s; }
+.mtab:nth-child(5) { animation-delay: .25s; }
+.mtab:nth-child(6) { animation-delay: .3s; }
+.mtab:nth-child(7) { animation-delay: .35s; }
+@keyframes detailFadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== 30. КРАСИВЫЕ ПОДСКАЗКИ (title) — базово ===== */
+[title]:hover {
+  position: relative;
+}
+
+/* ===== 31. ПЛАВНЫЙ ПЕРЕХОД ТЕМЫ ===== */
+html, body, .video-card, .modal-content, .settings-content, .mtab, .grade-btn, .subj-btn {
+  transition: background-color .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+
+/* ===== 32. ДЕКОР ФУТЕРА ===== */
+footer {
+  position: relative;
+  background: linear-gradient(180deg, transparent, rgba(0,0,0,.12));
+}
+footer::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 120px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: .5;
+}
+
+/* ===== 33. АНИМАЦИЯ ЛОГОТИПА ===== */
+header h1 {
+  animation: detailTitleIn .8s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes detailTitleIn {
+  from { opacity: 0; transform: translateY(-10px) scale(.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ===== 34. УЛУЧШЕННЫЕ ГРАНИЦЫ БЛОКОВ ===== */
+.games-hero, .e2-card, .setting-card, .modal-content {
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.03) 0%, transparent 40%);
+}
+
+/* ===== 35. ПРЕДОТВРАЩЕНИЕ РЕЗКОГО СКРОЛЛА ПРИ ЗАГРУЗКЕ ===== */
+html { scrollbar-gutter: stable; }
+
+/* ===== 36. МИКРО-ДЕТАЛИ ПЛАНА ===== */
+.plan-chip {
+  position: relative;
+  overflow: hidden;
+}
+.plan-chip::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity .2s;
+}
+.plan-chip:hover::before { opacity: 1; }
+.plan-chip.done {
+  background: rgba(34,197,94,.08);
+  border-color: rgba(34,197,94,.35);
+}
+
+/* ===== 37. КАРТОЧКИ ДОСТИЖЕНИЙ ===== */
+.ach-card {
+  position: relative;
+  overflow: hidden;
+  transition: all .3s;
+}
+.ach-card.unlocked {
+  background: linear-gradient(135deg, var(--orb1), transparent 60%), var(--card);
+}
+.ach-card.unlocked::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 40%, rgba(255,255,255,.15) 50%, transparent 60%);
+  animation: detailShimmer 3s infinite linear;
+  background-size: 200% 100%;
+  pointer-events: none;
+}
+
+/* ===== 38. КНОПКА СБРОСА ФИЛЬТРА — ПУЛЬС ===== */
+.reset-filter-btn {
+  animation: detailPulse 3s ease-in-out infinite;
+}
+@keyframes detailPulse {
+  0%, 100% { box-shadow: 0 4px 12px rgba(0,0,0,.16); }
+  50%      { box-shadow: 0 4px 20px var(--btn-shadow); }
+}
+
+/* ===== 39. УЛУЧШЕННЫЙ READER-MODE ===== */
+body.reading-mode {
+  background: #fef9ef !important;
+  color: #1f2937 !important;
+}
+body.reading-mode .modal-content {
+  box-shadow: 0 20px 60px rgba(0,0,0,.2);
+}
+
+/* ===== 40. МЕЛКИЕ УЛУЧШЕНИЯ НА МОБИЛЬНЫХ ===== */
+@media (max-width: 640px) {
+  .stats-bar { flex-wrap: wrap; justify-content: center; }
+  .video-card:hover { transform: none; }
+  .video-card:hover::before { transform: translate(-4px,-4px); opacity: 0; }
+}
+
+/* ===== 41. АНИМАЦИЯ ПОЯВЛЕНИЯ КАРТОЧЕК УРОКОВ ===== */
+.video-card {
+  animation: detailCardIn .5s cubic-bezier(.34,1.56,.64,1) backwards;
+}
+@keyframes detailCardIn {
+  from { opacity: 0; transform: translateY(16px) scale(.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ===== 42. ТОНКАЯ ТОЧЕЧНАЯ СЕТКА НА ФОНЕ КАРТОЧЕК ===== */
+.video-info {
+  background-image: radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0);
+  background-size: 14px 14px;
+  background-position: 0 0;
+}

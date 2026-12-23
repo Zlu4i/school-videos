@@ -1,0 +1,21 @@
+/* ===== EXTRA2 (ОЧИЩЕННЫЙ) ===== */
+.e2-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1rem 1.1rem;backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:.5rem}
+.e2-h3{font-size:1rem;font-weight:800;color:var(--text);margin:0}
+.e2-hint{font-size:.82rem;color:var(--muted);margin:0}
+.e2-btn{padding:.5rem .9rem;background:var(--gradient);color:var(--btn-color);border:none;border-radius:10px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.82rem;transition:.2s}
+.e2-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px var(--btn-shadow)}
+.e2-btn.sec{background:var(--bg-2);color:var(--text);border:1px solid var(--border)}
+.e2-input{width:100%;padding:.55rem .75rem;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:.9rem;font-family:inherit;outline:none}
+.e2-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--btn-shadow)}
+.e2-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.e2-center{text-align:center}
+
+/* Урок дня */
+.e2-lesson-of-day{background:radial-gradient(circle at 30% 30%,var(--orb1),transparent 60%),var(--card);border:1px solid var(--border);border-radius:16px;padding:1.1rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+
+/* Курсор-шлейф */
+#e2CursorTrail{position:fixed;inset:0;pointer-events:none;z-index:9998}
+.e2-dot{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--accent);opacity:.6;pointer-events:none;transition:transform .3s,opacity .3s}
+
+/* Частицы */
+#e2Particles{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.3}
