@@ -1,0 +1,138 @@
+/* =====================================================================
+   OPTIMIZE.CSS — производительность и плавность
+   ===================================================================== */
+
+/* ===== 1. Content-visibility для длинных списков (главный ускоритель) ===== */
+.video-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
+.video-grid.list-view .video-card {
+  contain-intrinsic-size: auto 110px;
+}
+.plan-day { content-visibility: auto; contain-intrinsic-size: auto 140px; }
+.ach-card { content-visibility: auto; contain-intrinsic-size: auto 100px; }
+.e2-card { content-visibility: auto; contain-intrinsic-size: auto 220px; }
+
+/* ===== 2. Containment — изоляция layout/paint ===== */
+.video-card,
+.plan-day,
+.ach-card,
+.e2-card,
+.modal-content,
+.games-hero,
+.extras-card {
+  contain: layout paint;
+}
+
+/* ===== 3. Быстрые тапы на мобильных ===== */
+button, a, .mtab, .grade-btn, .subj-btn, .opt-btn, .e2-btn, .btn, .sec-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ===== 4. Пауза CSS-анимаций, когда вкладка скрыта ===== */
+html.page-hidden *,
+html.page-hidden *::before,
+html.page-hidden *::after {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+
+/* ===== 5. Уважение к prefers-reduced-motion ===== */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+html.reduce-motion .orb,
+html.reduce-motion .beam,
+html.reduce-motion .grid-pattern {
+  animation: none !important;
+}
+
+/* ===== 6. Облегчение для слабых устройств (low-end) ===== */
+html.low-end .bg-decor .orb {
+  filter: blur(40px);
+  animation: none !important;
+}
+html.low-end .bg-decor .beam,
+html.low-end #e2Particles,
+html.low-end #e2CursorTrail {
+  display: none !important;
+}
+html.low-end .video-card,
+html.low-end .modal-content,
+html.low-end .games-hero,
+html.low-end .extras-card,
+html.low-end .e2-card,
+html.low-end .setting-card,
+html.low-end .stats-bar,
+html.low-end .top-controls,
+html.low-end .ctrl-btn {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.low-end .video-card:hover {
+  transform: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+}
+html.low-end .video-card::after,
+html.low-end .video-card::before,
+html.low-end .video-thumb::after,
+html.low-end .mtab.active::after {
+  display: none !important;
+}
+
+/* ===== 7. GPU-слои только там, где это правда нужно ===== */
+.modal.open .modal-content,
+.video-thumb::after,
+.mtab.active::before {
+  transform: translateZ(0);
+}
+
+/* ===== 8. Плавный скролл с containment ===== */
+.video-grid,
+#favGrid,
+#planGrid,
+#achGrid {
+  contain: layout style;
+}
+
+/* ===== 9. Оптимизация iframe — не грузим, пока скрыт ===== */
+.modal:not(.open) .modal-body iframe {
+  display: none;
+}
+
+/* ===== 10. Уменьшаем тень при hover — дешевле при 66 карточках ===== */
+.video-card {
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .12);
+}
+.video-card:hover {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .22), 0 0 28px var(--btn-shadow);
+}
+
+/* ===== 11. Уменьшаем размытие при reduced-data ===== */
+@media (prefers-reduced-data: reduce) {
+  .bg-decor { display: none; }
+  * { animation: none !important; }
+  .video-card, .modal-content, .setting-card, .e2-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* ===== 12. Skip render off-screen sections ===== */
+.view:not(.active) {
+  content-visibility: hidden;
+}
+
+/* ===== 13. Убираем лаги анимации при появлении (используем opacity + transform) ===== */
+.video-card {
+  will-change: auto;
+}
+.video-card:hover {
+  will-change: transform;
+}
